@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/owls-on-wires/keplearn/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/owls-on-wires/keplearn/ci.yml?branch=main&style=flat-square&label=ci" alt="CI"></a>
   <a href="https://github.com/owls-on-wires/keplearn/releases/latest"><img src="https://img.shields.io/github/v/release/owls-on-wires/keplearn?style=flat-square&color=2ea44f" alt="Latest release"></a>
+  <a href="#download"><img src="https://img.shields.io/badge/Rust-static_binary-dea584?style=flat-square&logo=rust&logoColor=white" alt="Written in Rust, ships as a static binary"></a>
   <a href="https://github.com/cavalab/srbench/pull/223"><img src="https://img.shields.io/badge/SRBench-method-2ea44f?style=flat-square" alt="An SRBench method"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT"></a>
 </p>
