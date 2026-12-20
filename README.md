@@ -1,6 +1,27 @@
-# Keplearn
+<p align="center">
+  <img src=".github/logo-256.gif" width="128" height="128" alt="Keplearn's logo: a moon orbiting a planet">
+</p>
 
-**Symbolic regression in seconds.**
+<h1 align="center">Keplearn</h1>
+
+<p align="center"><b>Symbolic regression in seconds.</b></p>
+
+<p align="center">
+  <a href="https://github.com/owls-on-wires/keplearn/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/owls-on-wires/keplearn/ci.yml?branch=main&style=flat-square&label=ci" alt="CI"></a>
+  <a href="https://github.com/owls-on-wires/keplearn/releases/latest"><img src="https://img.shields.io/github/v/release/owls-on-wires/keplearn?style=flat-square&color=2ea44f" alt="Latest release"></a>
+  <a href="https://github.com/cavalab/srbench/pull/223"><img src="https://img.shields.io/badge/SRBench-method-2ea44f?style=flat-square" alt="An SRBench method"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT"></a>
+</p>
+
+<p align="center">
+  <a href="#download">Download</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
+  <a href="#index">Index</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+---
 
 Keplearn is named after Johannes Kepler, who deduced his laws of planetary motion by studying tables of astronomical observations taken by Tycho Brahe. That is what this program attempts to do: given columns of measurements, find the compact law that relates them.
 
@@ -14,29 +35,16 @@ Keplearn is named after Johannes Kepler, who deduced his laws of planetary motio
     3.0  |  4.0  | 2.0  |  3.00
 ```
 
-More formally, it's a deterministic symbolic regression engine (written in
-Rust) that recovers closed-form equations from tabular data by best-first
-recursive reduction.
-
-- Reads a TSV or CSV from stdin, prints its answers as one JSON object or a
-  short text report
-- A quick check for a clean law: it answers with the law, written cleanly
-  (`a**(3/2)`, not `exp(1.4998*log(a))`), when one fits reasonably well,
-  and says no law when none does
-- Takes every table as measured data, noisy or rounded, and reports how
-  closely the law fits: its `r2`, computed from the printed equation, its
-  largest miss, and whether that is within the precision the cells are
-  written to
-- Fits a target spanning decades (body weights, event counts, river
-  flows) by its relative misses, where a power law or exponential with a
-  free exponent is the usual law
-- Handles small tables (a law with one constant from 6 rows, one with none
-  from 5)
-- Single binary, zero dependencies (fully static with the musl target)
-- Deterministic; the same input produces the same output, byte for byte,
-  unless the time budget runs out (`--timeout 0` removes the budget)
-
-Full documentation: [docs/reference.md](docs/reference.md).
+| | |
+|---|---|
+| **Clean laws** | Products of powers with at most one exponential or group. Constants snap to simple values and to `pi`, `e` or an SI constant when the data cannot tell the difference. |
+| **Two verdicts** | `law` or `no law found`, with the reason. Every answer says how closely it fits and whether the misses are within the cells' written precision. |
+| **Real data** | Noisy, rounded, spanning decades, or small: a law with one constant from 6 rows. |
+| **Fast** | A clean law is often found in well under a second. The search stops at `--timeout` and `--max-memory` and writes what it found. |
+| **Benchmarked** | An [SRBench](https://github.com/cavalab/srbench) method. v0.1.0 recovered 64.7% of the Feynman suite symbolically, against AIFeynman's 55.8%. |
+| **Ships whole** | One static binary for macOS, Windows and Linux. The archive carries the reference, the changelog and the example tables with their known laws. |
+| **Built for agents** | One JSON object per call with a fixed schema (`keplearn.result.v3`) and a `verdict` field, the same bytes for the same input unless the time budget runs out. Every flag, output field and exit status is documented in `--help` and [docs/reference.md](docs/reference.md). |
+| **Built for humans** | `--format summary` prints the law in the table's own column names with its fit and the next best. Laws are printed in readable form: `a**(3/2)`, not `exp(1.4998*log(a))`. |
 
 ## Download
 
@@ -77,12 +85,11 @@ cd keplearn-linux-x86_64
 
 ## Usage
 
-Name the column to predict with `--target` (the default is a column called
-`target`) and pipe in a TSV or CSV with a header row. The delimiter comes
-from the header: tab if present, else comma. Every other numeric column is
-a candidate variable; text columns are dropped with a warning. The tables
-used below are in [`examples/`](examples), in the repository and in every
-release archive.
+Name the column to predict with `--target` and pipe in a TSV or CSV with a
+header row. Every other numeric column is a candidate variable. The tables
+below are in [`examples/`](examples).
+
+A clean law:
 
 ```sh
 $ ./keplearn --target force --format summary < examples/gravity.tsv
@@ -93,20 +100,8 @@ data: 60 rows, 3 columns; rounding floor 1.0e-6 of the target's variance
 next best: force = 1.3*m2/r**2    no law found
 ```
 
-The verdict is `law` or `no law found`. A law fits reasonably well (r² of
-at least 0.9, or a median miss within 5% of the target), has the shape
-laws take (a product of powers with at most one exponential or group, not
-`T*cos(T)` or `h + h*log(h)`), and is written as
-cleanly as its constants allow: a fitted constant within 0.1% of a simple
-value takes it, and one within the data's uncertainty of a common
-constant (`pi`, `2*pi`, `e`, `sqrt(2)`) or a physical constant in SI
-units (`c`, `G`, `h`, `k_B`, `R`, `g_n`, ...) is written by name. The `fit`
-line says how closely: the largest miss, and whether the cells' written
-digits account for it. When a law with fewer constants also fits closely,
-the summary shows it as `simpler law`.
-
-Real measurements are what it is for. The eight planets as NASA lists
-them, distances and periods to three or four digits:
+Real measurements, the eight planets as NASA lists them to three or four
+digits:
 
 ```sh
 $ ./keplearn --target T_yr --format summary < examples/planets.csv
@@ -118,10 +113,7 @@ next best: T_yr = 1.6*a_AU*log(a_AU) + 0.9    no law found
 note: column 'planet' has no numeric values; it is dropped
 ```
 
-The fitted exponent is 1.4998; the periods differ from Kepler's law by
-about 0.1% (the planets' own masses), and the law is what is asked for.
-Noise gives the law with its misses; the fitted 8.31 is within the
-data's uncertainty of the gas constant, so it is written `R`:
+Noise, with a constant snapped to its name:
 
 ```sh
 $ ./keplearn --target P_kPa --format summary < examples/gas_1pct_noise.tsv
@@ -132,8 +124,7 @@ data: 441 rows, 2 columns; rounding floor 3.1e-9 of the target's variance
 next best: P_kPa = 0.000683*T_K**2 + 2651/V_L - 70    law
 ```
 
-Scattered data gives no law. Hubble's 1929 galaxies show the trend, not a
-law that fits:
+Scattered data, Hubble's 1929 galaxies:
 
 ```sh
 $ ./keplearn --target velocity_kms --format summary < examples/hubble_1929.tsv
@@ -144,8 +135,7 @@ data: 24 rows, 1 column
 next best: velocity_kms = 470*sqrt(distance_Mpc)    no law found
 ```
 
-The default output is one JSON object (schema `keplearn.result.v3`), the
-same for the same input, byte for byte:
+The default output is one JSON object, schema `keplearn.result.v3`:
 
 ```sh
 $ ./keplearn --target force --top-k 1 --pretty < examples/gravity.tsv
@@ -201,14 +191,6 @@ $ ./keplearn --target force --top-k 1 --pretty < examples/gravity.tsv
 }
 ```
 
-`model` is in `x1..xN`, the feature columns in file order (target
-excluded); `named` is the same law in the table's column names and
-`symbolic` writes snapped constants by name (`2*pi`, `sqrt(2)`, `11/7`).
-`r2` and `largest_miss` are computed from the printed model on every row.
-
-The [reference](docs/reference.md) documents every option, every output
-field, and the rules behind the verdicts; `--help` is the short version.
-
 Useful flags:
 
 ```sh
@@ -220,43 +202,6 @@ Useful flags:
 ./keplearn --help                                              # every flag and output field
 ```
 
-## Method
-
-The engine searches over chains of invertible reductions applied to the
-target column: it divides out a fitted factor, inverts a transform such as
-log, sqrt, or arcsin, fits an inner affine node, and repeats this to a fixed
-depth. At each node it tries terminal fits of the reduced target: an affine
-monomial whose exponents come from a log-linear regression, a sparse sum of
-terms chosen by basis pursuit from a library of the grammar's short
-expressions (and products of them), or a ratio of two such sums.
-
-Every candidate is put into one canonical normal form, refitted, and has
-its constants snapped to nearby rationals and multiples of pi, e, sqrt(2)
-and sqrt(3) when the data cannot tell the difference. A form that fits
-to the data's precision is then reduced: a term, transform or factor the
-fit does not need is removed. Below 80 rows the candidates are scored by
-leave-one-out with every constant refitted; above, on a held-out quarter
-of the rows, with a description-length penalty for size.
-
-The precision of the data is read from the digits written in each
-column: a rounding floor, the error those digits alone imply through the
-candidate law. An answer within that floor, fitting every row to its own
-precision and with constants not tuned to cancel, is within precision;
-it ends the search early and is listed first.
-
-Where the data allow more than one answer (which value a constant snaps
-to, whether a term stays, which answer comes first), one description
-length decides: the cost of the target's cells given the answer, judged
-against the precision they are written to, plus the cost of the answer's
-nodes and free constants. Last, each answer is written cleanly: a fitted
-constant within 0.1% of a simple value (3/2, 1, 0.25) takes that value,
-and an offset or term under 0.1% of the target is dropped.
-
-The `--timeout` budget is split: the search uses 80% of it and the
-answers are assembled in the rest. The heap is bounded by `--max-memory`:
-past 75% of it the search stops and writes what it found. Above 30
-feature columns the search uses the 30 most related to the target.
-
 ## Benchmarks
 
 Keplearn is a method in [SRBench](https://github.com/cavalab/srbench), the
@@ -264,10 +209,9 @@ standard symbolic regression benchmark, added in
 [cavalab/srbench#223](https://github.com/cavalab/srbench/pull/223).
 
 These numbers were measured on Keplearn v0.1.0, the release the SRBench
-integration builds (v0.1.1 and v0.1.2 changed only output flags and release
-automation, not the search). They come from SRBench's own containerized
-pipeline, graded by its sympy equivalence check, at one trial per dataset
-and a 60 second per-fit budget. Ground-truth symbolic solution rate by target noise:
+integration builds. They come from SRBench's own containerized pipeline,
+graded by its sympy equivalence check, at one trial per dataset and a 60
+second per-fit budget. Ground-truth symbolic solution rate by target noise:
 
 | suite | noise 0 | 0.001 | 0.01 | 0.1 |
 |---|---|---|---|---|
@@ -296,8 +240,33 @@ Solved cases exit early. At noise 0, half the Feynman suite finishes in under
 a second; under noise the exact-exit path cannot fire, so those fits run to
 the cap.
 
+## Index
+
+Everything the repository and the release archive hold, for a reader or
+an agent that needs the whole picture:
+
+| Read | For |
+|---|---|
+| `keplearn --help` | every flag, every output field and every exit status; the short form of the reference |
+| [docs/reference.md](docs/reference.md) | every option, every output field, how the search works, and the rules behind the verdicts: what makes a law, how constants snap, how precision is read from the cells, how the budgets are split |
+| [examples/](examples) | the tables used above, each with its known law where there is one ([examples/README.md](examples/README.md)) |
+| [CHANGELOG.md](CHANGELOG.md) | every release, newest first, with what changed in behaviour and the tests that hold it |
+| [ISSUES.md](ISSUES.md) | what a bug report and a feature request hold, the labels, and what happens after one is filed |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | that pull requests are not accepted, and where a report goes instead |
+| [cavalab/srbench#223](https://github.com/cavalab/srbench/pull/223) | the SRBench integration: how the benchmark calls Keplearn and grades its answers |
+| [LICENSE](LICENSE) | MIT |
+
+## Feedback
+
+Bug reports, feature requests and questions go through
+[GitHub Issues](https://github.com/owls-on-wires/keplearn/issues).
+[ISSUES.md](ISSUES.md) says what a report holds (the command, its output,
+the smallest table that shows it), what a feature request needs, the
+labels, and what happens after one is filed. Anything else, mail to
+<keplearn@mnty.sh>.
+
 ## License
 
 Keplearn is released under the MIT license.
 
-Created by Chandler Freeman <chandler@mnty.sh> (https://github.com/owls-on-wires).
+<p align="center"><sub>Created by <a href="https://github.com/owls-on-wires">Chandler Freeman</a> · <a href="mailto:keplearn@mnty.sh">keplearn@mnty.sh</a></sub></p>

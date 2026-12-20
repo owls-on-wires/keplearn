@@ -1,5 +1,9 @@
 # Changelog
 
+Keplearn's releases, newest first. Each section lists what a user sees
+change in that release: what is new, what changed, what was fixed and the
+known limits. CI publishes each section as that release's notes on GitHub.
+
 ## 2.1.3
 
 Fixes from a blind review of 2.1.2.

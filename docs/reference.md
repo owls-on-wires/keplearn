@@ -3,12 +3,13 @@
 Version 2.1.3, result schema `keplearn.result.v3`.
 
 This page documents everything Keplearn reads, every option, every field it
-writes, and the rules behind its verdicts. `keplearn --help` is the short
+writes, how it searches, and the rules behind its verdicts. `keplearn --help` is the short
 form of the same material.
 
 - [Input](#input)
 - [Options](#options)
 - [Output](#output)
+- [Method](#method)
 - [Verdicts](#verdicts)
 - [Scoring](#scoring)
 - [The selection criterion](#the-selection-criterion)
@@ -256,6 +257,43 @@ When no law is found the first lines read
 marked `not confirmed`, then `reason: ...`.
 
 Numbers in the summary are written to 12 significant digits.
+
+## Method
+
+The engine searches over chains of invertible reductions applied to the
+target column: it divides out a fitted factor, inverts a transform such as
+log, sqrt, or arcsin, fits an inner affine node, and repeats this to a fixed
+depth. At each node it tries terminal fits of the reduced target: an affine
+monomial whose exponents come from a log-linear regression, a sparse sum of
+terms chosen by basis pursuit from a library of the grammar's short
+expressions (and products of them), or a ratio of two such sums.
+
+Every candidate is put into one canonical normal form, refitted, and has
+its constants snapped to nearby rationals and multiples of pi, e, sqrt(2)
+and sqrt(3) when the data cannot tell the difference. A form that fits
+to the data's precision is then reduced: a term, transform or factor the
+fit does not need is removed. Below 80 rows the candidates are scored by
+leave-one-out with every constant refitted; above, on a held-out quarter
+of the rows, with a description-length penalty for size.
+
+The precision of the data is read from the digits written in each
+column: a rounding floor, the error those digits alone imply through the
+candidate law. An answer within that floor, fitting every row to its own
+precision and with constants not tuned to cancel, is within precision;
+it ends the search early and is listed first.
+
+Where the data allow more than one answer (which value a constant snaps
+to, whether a term stays, which answer comes first), one description
+length decides: the cost of the target's cells given the answer, judged
+against the precision they are written to, plus the cost of the answer's
+nodes and free constants. Last, each answer is written cleanly: a fitted
+constant within 0.1% of a simple value (3/2, 1, 0.25) takes that value,
+and an offset or term under 0.1% of the target is dropped.
+
+The `--timeout` budget is split: the search uses 80% of it and the
+answers are assembled in the rest. The heap is bounded by `--max-memory`:
+past 75% of it the search stops and writes what it found. Above 30
+feature columns the search uses the 30 most related to the target.
 
 ## Verdicts
 
