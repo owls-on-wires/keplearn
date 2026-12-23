@@ -264,10 +264,10 @@ Bug reports, feature requests and questions go through
 [ISSUES.md](ISSUES.md) says what a report holds (the command, its output,
 the smallest table that shows it), what a feature request needs, the
 labels, and what happens after one is filed. Anything else, mail to
-<keplearn@mnty.sh>.
+<owls+keplearn@mnty.sh>.
 
 ## License
 
 Keplearn is released under the MIT license.
 
-<p align="center"><sub>Created by <a href="https://github.com/owls-on-wires">Chandler Freeman</a> · <a href="mailto:keplearn@mnty.sh">keplearn@mnty.sh</a></sub></p>
+<p align="center"><sub>Created by <a href="https://github.com/owls-on-wires">Chandler Freeman</a> · <a href="mailto:owls+keplearn@mnty.sh">owls+keplearn@mnty.sh</a></sub></p>
