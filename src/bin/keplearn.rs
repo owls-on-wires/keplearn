@@ -171,7 +171,7 @@ NOTES:
 
 AUTHOR:
   https://github.com/owls-on-wires
-  Written by Chandler Freeman <chandler@mnty.sh>
+  Written by Chandler Freeman <owls@mnty.sh>
 ";
 
 fn main() {

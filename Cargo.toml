@@ -5,7 +5,7 @@ edition = "2021"
 description = "Deterministic symbolic regression: closed-form laws from tables of measurements"
 license = "MIT"
 repository = "https://github.com/owls-on-wires/keplearn"
-authors = ["Chandler Freeman <chandler@mnty.sh>"]
+authors = ["Chandler Freeman <owls@mnty.sh>"]
 
 [lib]
 name = "keplearn"
